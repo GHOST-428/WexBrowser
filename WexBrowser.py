@@ -46,7 +46,7 @@ class WexBrowser():
         self.window.setWindowTitle("WexBrowser")
         self.window.setMinimumSize(1024, 768)
         
-        # Применяем глобальную тему сразу
+        # Применяем глобальную тему
         self.apply_global_theme()
 
         self.user_agents = {
@@ -94,7 +94,7 @@ class WexBrowser():
         self.reload_btn.setFixedSize(40, 40)
         self.reload_btn.setToolTip("Обновить")
 
-        # Поле ввода URL
+        # Поле ввода
         self.input_url = QLineEdit()
         self.input_url.setPlaceholderText("Введите URL или поисковый запрос...")
         self.input_url.setFixedHeight(40)
@@ -103,9 +103,7 @@ class WexBrowser():
         # Кнопка перехода
         self.search_btn = QPushButton("Перейти")
         self.search_btn.setFixedSize(80, 40)
-        self.search_btn.setObjectName("searchBtn")
-
-        # Кнопка Java
+        self.search_btn.setObjectName("searchBtn")
         self.java_btn = QPushButton("🔧")
         self.java_btn.setFixedSize(40, 40)
         self.java_btn.setToolTip("JavaScript Executer")
@@ -115,7 +113,7 @@ class WexBrowser():
         self.menu_btn.setFixedSize(40, 40)
         self.menu_btn.setToolTip("Настройки")
 
-        # Добавление виджетов в layout
+        # Виджеты
         self.horizontal.addWidget(self.back_btn)
         self.horizontal.addWidget(self.forward_btn)
         self.horizontal.addWidget(self.reload_btn)
@@ -139,7 +137,7 @@ class WexBrowser():
         if self.settings_data.get("auto_delete_cookies", True):
             self.browser.page().profile().cookieStore().deleteAllCookies()
         
-        # Применяем сохраненный User Agent
+        # Применить UA
         self.apply_user_agent(self.settings_data.get("user_agent", "Windows: Chrome"))
 
         # HLS, Исправляет ошибку с воспроизведением видео
@@ -155,14 +153,13 @@ class WexBrowser():
         self.reload_btn.clicked.connect(self.browser.reload)
         self.java_btn.clicked.connect(self.java_script)
         self.menu_btn.clicked.connect(self.settings)
-        
-        # ОБНОВЛЕНИЕ: Добавляем обработчики для корректной работы ссылок
+        
         self.browser.urlChanged.connect(self.update_urlbar)
         self.browser.loadFinished.connect(self.on_load_finished)
 
         self.layout.addWidget(self.browser)
 
-        # Загружаем стартовую страницу только при запуске
+        # Загружаем стартовую страницу
         self.load_start_page()
 
         self.window.setLayout(self.layout)
@@ -192,8 +189,7 @@ class WexBrowser():
         try:
             if os.path.exists(self.settings_file):
                 with open(self.settings_file, 'r', encoding='utf-8') as f:
-                    self.settings_data = json.load(f)
-                # Добавляем новую настройку, если её нет в старых версиях
+                    self.settings_data = json.load(f)
                 if "auto_delete_cookies" not in self.settings_data:
                     self.settings_data["auto_delete_cookies"] = True
                     self.save_settings()
@@ -389,9 +385,7 @@ class WexBrowser():
 
     def on_load_finished(self, ok):
         """Обработчик завершения загрузки страницы"""
-        if ok:
-            # Включаем JavaScript и разрешаем открытие ссылок
-            self.browser.page().runJavaScript("""
+        if ok: self.browser.page().runJavaScript("""
                 // Разрешаем все ссылки
                 var links = document.getElementsByTagName('a');
                 for (var i = 0; i < links.length; i++) {
