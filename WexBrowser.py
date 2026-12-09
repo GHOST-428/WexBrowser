@@ -38,7 +38,6 @@ class JavaScriptExecutor:
 
 class WexBrowser():
     def __init__(self):
-        # Загрузка настроек
         self.settings_file = "wexbrowser_settings.json"
         self.load_settings()
         
@@ -46,7 +45,6 @@ class WexBrowser():
         self.window.setWindowTitle("WexBrowser")
         self.window.setMinimumSize(1024, 768)
         
-        # Применяем глобальную тему
         self.apply_global_theme()
 
         self.user_agents = {
@@ -60,7 +58,6 @@ class WexBrowser():
             "iPhone: Safari": "Mozilla/5.0 (iPhone; CPU iPhone OS 14_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5. Mobile/15E148 Safari/604.1"
         }
 
-        # Поисковые системы
         self.search_engines = {
             "Google": "https://www.google.com/search?q=",
             "DuckDuckGo": "https://duckduckgo.com/?q=",
@@ -73,7 +70,6 @@ class WexBrowser():
         self.layout.setContentsMargins(0, 0, 0, 0)
         self.layout.setSpacing(0)
         
-        # Панель навигации
         self.nav_bar = QWidget()
         self.nav_bar.setFixedHeight(60)
         self.nav_bar.setObjectName("navBar")
@@ -81,7 +77,6 @@ class WexBrowser():
         self.horizontal = QHBoxLayout()
         self.horizontal.setContentsMargins(10, 5, 10, 5)
         
-        # Кнопки навигации
         self.back_btn = QPushButton("←")
         self.back_btn.setFixedSize(40, 40)
         self.back_btn.setToolTip("Назад")
@@ -94,26 +89,22 @@ class WexBrowser():
         self.reload_btn.setFixedSize(40, 40)
         self.reload_btn.setToolTip("Обновить")
 
-        # Поле ввода
         self.input_url = QLineEdit()
         self.input_url.setPlaceholderText("Введите URL или поисковый запрос...")
         self.input_url.setFixedHeight(40)
         self.input_url.setObjectName("urlInput")
 
-        # Кнопка перехода
         self.search_btn = QPushButton("Перейти")
         self.search_btn.setFixedSize(80, 40)
-        self.search_btn.setObjectName("searchBtn")
+        self.search_btn.setObjectName("searchBtn")
         self.java_btn = QPushButton("🔧")
         self.java_btn.setFixedSize(40, 40)
         self.java_btn.setToolTip("JavaScript Executer")
 
-        # Кнопка меню
         self.menu_btn = QPushButton("☰")
         self.menu_btn.setFixedSize(40, 40)
         self.menu_btn.setToolTip("Настройки")
 
-        # Виджеты
         self.horizontal.addWidget(self.back_btn)
         self.horizontal.addWidget(self.forward_btn)
         self.horizontal.addWidget(self.reload_btn)
@@ -127,25 +118,20 @@ class WexBrowser():
         self.nav_bar.setLayout(self.horizontal)
         self.layout.addWidget(self.nav_bar)
 
-        # Браузер
         self.browser = QWebEngineView()
         settings = self.browser.settings()
         settings.setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, True)
         settings.setAttribute(QWebEngineSettings.AllowRunningInsecureContent, True)
         
-        # Автоудаление куки при запуске (если включено)
         if self.settings_data.get("auto_delete_cookies", True):
             self.browser.page().profile().cookieStore().deleteAllCookies()
         
-        # Применить UA
         self.apply_user_agent(self.settings_data.get("user_agent", "Windows: Chrome"))
 
-        # HLS, Исправляет ошибку с воспроизведением видео
         scheme = QWebEngineUrlScheme(b"http")
         scheme.setFlags(QWebEngineUrlScheme.SecureScheme)
         QWebEngineUrlScheme.registerScheme(scheme)
 
-        # Подключение сигналов
         self.search_btn.clicked.connect(self.navigate)
         self.input_url.returnPressed.connect(self.navigate)
         self.back_btn.clicked.connect(self.browser.back)
@@ -153,13 +139,12 @@ class WexBrowser():
         self.reload_btn.clicked.connect(self.browser.reload)
         self.java_btn.clicked.connect(self.java_script)
         self.menu_btn.clicked.connect(self.settings)
-        
+        
         self.browser.urlChanged.connect(self.update_urlbar)
         self.browser.loadFinished.connect(self.on_load_finished)
 
         self.layout.addWidget(self.browser)
 
-        # Загружаем стартовую страницу
         self.load_start_page()
 
         self.window.setLayout(self.layout)
@@ -183,13 +168,13 @@ class WexBrowser():
             "theme": "dark",
             "user_agent": "Windows: Chrome",
             "search_engine": "Google",
-            "auto_delete_cookies": True  # Новая настройка
+            "auto_delete_cookies": True
         }
         
         try:
             if os.path.exists(self.settings_file):
                 with open(self.settings_file, 'r', encoding='utf-8') as f:
-                    self.settings_data = json.load(f)
+                    self.settings_data = json.load(f)
                 if "auto_delete_cookies" not in self.settings_data:
                     self.settings_data["auto_delete_cookies"] = True
                     self.save_settings()
@@ -224,7 +209,6 @@ class WexBrowser():
 
     def apply_styles(self):
         if self.settings_data["theme"] == "dark":
-            # Темная тема
             self.nav_bar.setStyleSheet("""
                 QWidget#navBar {
                     background-color: #2d2d2d;
@@ -292,7 +276,6 @@ class WexBrowser():
                 }
             """)
         else:
-            # Светлая тема
             self.nav_bar.setStyleSheet("""
                 QWidget#navBar {
                     background-color: #f8f9fa;
@@ -362,7 +345,6 @@ class WexBrowser():
             """)
 
     def navigate(self):
-        """Переход по URL"""
         url = self.input_url.text().strip()
         if not url:
             return
@@ -371,7 +353,6 @@ class WexBrowser():
             if '.' in url:
                 url = "https://" + url
             else:
-                # Используем выбранную поисковую систему
                 search_engine = self.settings_data.get("search_engine", "Google")
                 base_url = self.search_engines.get(search_engine, "https://www.google.com/search?q=")
                 url = base_url + url.replace(' ', '+')
@@ -379,20 +360,17 @@ class WexBrowser():
         self.browser.setUrl(QUrl(url))
 
     def update_urlbar(self, q):
-        """Обновление URL в адресной строке"""
         self.input_url.setText(q.toString())
         self.input_url.setCursorPosition(0)
 
     def on_load_finished(self, ok):
-        """Обработчик завершения загрузки страницы"""
-        if ok: self.browser.page().runJavaScript("""
-                // Разрешаем все ссылки
+        if ok:
+            self.browser.page().runJavaScript("""
                 var links = document.getElementsByTagName('a');
                 for (var i = 0; i < links.length; i++) {
                     links[i].setAttribute('target', '_self');
                 }
                 
-                // Разрешаем формы
                 var forms = document.getElementsByTagName('form');
                 for (var i = 0; i < forms.length; i++) {
                     forms[i].setAttribute('target', '_self');
@@ -400,33 +378,24 @@ class WexBrowser():
             """)
 
     def apply_user_agent(self, ua_name):
-        """Устанавливает выбранный User-Agent для браузера"""
         if ua_name in self.user_agents:
             selected_ua = self.user_agents[ua_name]
             self.browser.page().profile().setHttpUserAgent(selected_ua)
             self.browser.reload()
 
     def apply_all_settings(self, theme_name, ua_name, search_engine, auto_delete_cookies):
-        """Применяет все настройки одновременно"""
-        # Сохраняем настройки
         self.settings_data["theme"] = theme_name
         self.settings_data["user_agent"] = ua_name
         self.settings_data["search_engine"] = search_engine
         self.settings_data["auto_delete_cookies"] = auto_delete_cookies
         self.save_settings()
         
-        # Применяем тему
         self.apply_global_theme()
         self.apply_styles()
         
-        # Применяем User Agent
         self.apply_user_agent(ua_name)
-        
-        # НЕ устанавливаем домашнюю страницу при применении настроек
-        # Пользователь продолжит работать на текущей странице
 
     def execute_javascript(self, code):
-        """Выполняет JavaScript код и возвращает результат"""
         def callback(result):
             timestamp = datetime.datetime.now().strftime('%H:%M:%S')
             if result is not None:
@@ -437,28 +406,23 @@ class WexBrowser():
         self.browser.page().runJavaScript(code, callback)
 
     def java_script(self):
-        """Окно JavaScript Executer"""
         java_window = QDialog(self.window)
         java_window.setWindowTitle("WexBrowser - JavaScript Executer")
         java_window.setFixedSize(700, 600)
         java_window.setModal(True)
 
-        # Основной layout
         main_layout = QVBoxLayout(java_window)
         main_layout.setContentsMargins(15, 15, 15, 15)
         main_layout.setSpacing(10)
 
-        # Группа быстрых скриптов
         presets_group = QGroupBox("Быстрые скрипты")
         presets_layout = QVBoxLayout(presets_group)
 
-        # Выбор предустановленных скриптов
         presets_combo = QComboBox()
         presets = JavaScriptExecutor.get_preset_scripts()
         presets_combo.addItems(presets.keys())
         presets_layout.addWidget(presets_combo)
 
-        # Кнопка применения быстрого скрипта
         apply_preset_btn = QPushButton("Применить выбранный скрипт")
         apply_preset_btn.clicked.connect(lambda: self.js_input.setPlainText(
             presets[presets_combo.currentText()]
@@ -467,18 +431,15 @@ class WexBrowser():
 
         main_layout.addWidget(presets_group)
 
-        # Группа ввода кода
         code_group = QGroupBox("JavaScript код")
         code_layout = QVBoxLayout(code_group)
 
-        # Поле ввода кода
         self.js_input = QTextEdit()
         self.js_input.setPlaceholderText("Введите JavaScript код здесь...")
         self.js_input.setMinimumHeight(150)
         self.js_input.setStyleSheet("font-family: 'Courier New', monospace; font-size: 12px;")
         code_layout.addWidget(self.js_input)
 
-        # Кнопки выполнения
         button_layout = QHBoxLayout()
         
         execute_btn = QPushButton("Выполнить")
@@ -493,7 +454,6 @@ class WexBrowser():
 
         main_layout.addWidget(code_group)
 
-        # Информационная группа
         info_group = QGroupBox("Информация")
         info_layout = QVBoxLayout(info_group)
 
@@ -508,7 +468,6 @@ class WexBrowser():
 
         main_layout.addWidget(info_group)
 
-        # Применяем стили к окну в зависимости от текущей темы
         if self.settings_data["theme"] == "dark":
             java_window.setStyleSheet("""
                 QDialog {
@@ -625,18 +584,15 @@ class WexBrowser():
         java_window.exec_()
 
     def settings(self):
-        """Окно настроек"""
         settings_window = QDialog(self.window)
         settings_window.setWindowTitle("WexBrowser - Настройки")
-        settings_window.setFixedSize(500, 500)  # Увеличил высоту для новой настройки
+        settings_window.setFixedSize(500, 500)
         settings_window.setModal(True)
 
-        # Основной layout
         main_layout = QVBoxLayout(settings_window)
         main_layout.setContentsMargins(20, 20, 20, 20)
         main_layout.setSpacing(15)
 
-        # Группа выбора темы
         theme_group = QGroupBox("Внешний вид")
         theme_layout = QVBoxLayout(theme_group)
 
@@ -647,7 +603,6 @@ class WexBrowser():
 
         main_layout.addWidget(theme_group)
 
-        # Группа выбора User-Agent
         ua_group = QGroupBox("User-Agent (идентификация браузера)")
         ua_layout = QVBoxLayout(ua_group)
 
@@ -663,7 +618,6 @@ class WexBrowser():
 
         main_layout.addWidget(ua_group)
 
-        # Группа выбора поисковой системы
         search_group = QGroupBox("Поисковая система")
         search_layout = QVBoxLayout(search_group)
 
@@ -679,7 +633,6 @@ class WexBrowser():
 
         main_layout.addWidget(search_group)
 
-        # Новая группа: Автоудаление куки
         cookies_group = QGroupBox("Управление cookies")
         cookies_layout = QVBoxLayout(cookies_group)
 
@@ -694,7 +647,6 @@ class WexBrowser():
 
         main_layout.addWidget(cookies_group)
 
-        # Кнопка применения всех настроек
         button_layout = QHBoxLayout()
         
         apply_btn = QPushButton("Применить все настройки")
@@ -713,7 +665,6 @@ class WexBrowser():
         button_layout.addWidget(cancel_btn)
         main_layout.addLayout(button_layout)
 
-        # Применяем стили к окну настроек в зависимости от текущей темы
         if self.settings_data["theme"] == "dark":
             settings_window.setStyleSheet("""
                 QDialog {
